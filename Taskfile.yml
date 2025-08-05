@@ -1,0 +1,27 @@
+version: '3'
+
+tasks:
+  build:
+    cmds:
+      - cd cmd/gophermart && go build -race -buildvcs=false -o gophermart
+  pretty:
+    cmds:
+      - goimports -w .
+  fmt:
+    cmds:
+      - ~/go/golangci-lint/golangci-lint fmt
+  migrate:
+    cmds:
+      - docker run --rm
+        -v $(realpath ./db/migrations):/migrations
+        migrate/migrate:latest
+        create
+        -dir /migrations
+        -ext .sql
+        -seq -digits 5
+        init
+  run:
+    deps:
+      - build
+    cmds:
+      - cd cmd/gophermart && ./gophermart -d "postgres://root:root@localhost:5432/gophermart?sslmode=disable" -a localhost:8888

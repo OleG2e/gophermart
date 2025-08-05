@@ -1,0 +1,6 @@
+[common]
+domain = "gophermart"
+
+[jwt]
+access_token_ttl = 1800 # 30 min in sec
+issuer = "gophermart"
