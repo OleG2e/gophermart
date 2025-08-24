@@ -8,16 +8,17 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
-	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
-	"github.com/phedde/luhn-algorithm"
 	orderRepository "gophermart/internal/order/repository"
 	userRepository "gophermart/internal/user/repository"
 	"gophermart/internal/user/service"
 	"gophermart/internal/user/types"
 	"gophermart/pkg/network"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/phedde/luhn-algorithm"
 )
 
 type router struct {
@@ -300,7 +301,6 @@ func (rt *router) saveOrder() http.HandlerFunc {
 		} else {
 			rt.resp.Send(req.Context(), writer, http.StatusOK, nil)
 		}
-		return
 	}
 }
 

@@ -4,12 +4,24 @@ tasks:
   build:
     cmds:
       - cd cmd/gophermart && go build -race -buildvcs=false -o gophermart
+  statictest:
+    silent: true
+    cmds:
+      - go vet -vettool=$(which statictest) ./...
   pretty:
     cmds:
       - goimports -w .
   fmt:
     cmds:
       - ~/go/golangci-lint/golangci-lint fmt
+  run_accrual:
+    cmds:
+      - ./cmd/accrual/accrual_darwin_arm64
+  run_gophermart:
+    deps:
+      - build
+    cmds:
+      - cd cmd/gophermart && ./gophermart -d "postgres://root:root@localhost:5432/gophermart?sslmode=disable" -a localhost:8888
   migrate:
     cmds:
       - docker run --rm
@@ -20,8 +32,15 @@ tasks:
         -ext .sql
         -seq -digits 5
         init
-  run:
-    deps:
-      - build
+  test:
     cmds:
-      - cd cmd/gophermart && ./gophermart -d "postgres://root:root@localhost:5432/gophermart?sslmode=disable" -a localhost:8888
+      - gophermarttest 
+        -test.v -test.run=^TestGophermart$ 
+        -gophermart-binary-path=cmd/gophermart/gophermart 
+        -gophermart-host=localhost 
+        -gophermart-port=8888 
+        -gophermart-database-uri="postgres://root:root@localhost:5432/gophermart?sslmode=disable" 
+        -accrual-binary-path=cmd/accrual/accrual_darwin_arm64 
+        -accrual-host=localhost 
+        -accrual-port=8080
+        -accrual-database-uri="postgres://root:root@localhost:5432/gophermart?sslmode=disable"
