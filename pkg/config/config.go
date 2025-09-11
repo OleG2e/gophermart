@@ -2,6 +2,7 @@ package config
 
 import (
 	"context"
+	"embed"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -31,7 +32,13 @@ type (
 	}
 )
 
-func NewConfig(ctx context.Context, confPath string) (*Config, error) {
+//go:embed keys/jwt*
+var keysDir embed.FS
+
+//go:embed config.toml
+var configTOML []byte
+
+func NewConfig(ctx context.Context) (*Config, error) {
 	c := &Config{
 		JWT:    &JWT{},
 		Common: &Common{},
@@ -88,7 +95,7 @@ func NewConfig(ctx context.Context, confPath string) (*Config, error) {
 		slog.String("LOG_LEVEL", c.LogLevel),
 	)
 
-	parseErr := c.parseConfigFile(confPath)
+	parseErr := c.parseConfigFile()
 	if parseErr != nil {
 		return nil, parseErr
 	}
@@ -112,20 +119,14 @@ func (c *Config) GetAddress() string {
 	return c.Address
 }
 
-func (c *Config) parseConfigFile(configPath string) error {
-	file, fileErr := os.ReadFile(configPath + "/config.toml")
-
-	if fileErr != nil {
-		return fmt.Errorf("read config file error: %w", fileErr)
-	}
-
-	parseErr := toml.Unmarshal(file, &c)
+func (c *Config) parseConfigFile() error {
+	parseErr := toml.Unmarshal(configTOML, &c)
 
 	if parseErr != nil {
-		return fmt.Errorf("parse config file error: %w", fileErr)
+		return fmt.Errorf("parse config file error: %w", parseErr)
 	}
 
-	privateJwtFile, privateJwtErr := os.ReadFile(configPath + "/keys/jwtRS256.key")
+	privateJwtFile, privateJwtErr := keysDir.ReadFile("keys/jwtRS256.key")
 
 	if privateJwtErr != nil {
 		return fmt.Errorf("read jwt private key error: %w", privateJwtErr)
@@ -133,7 +134,7 @@ func (c *Config) parseConfigFile(configPath string) error {
 
 	c.JwtPrivateKey = privateJwtFile
 
-	publicJwtFile, publicJwtErr := os.ReadFile(configPath + "/keys/jwtRS256.key.pub")
+	publicJwtFile, publicJwtErr := keysDir.ReadFile("keys/jwtRS256.key.pub")
 	if publicJwtErr != nil {
 		return fmt.Errorf("read jwt public key error: %w", publicJwtErr)
 	}

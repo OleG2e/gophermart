@@ -8,17 +8,16 @@ import (
 	"net/http"
 	"strconv"
 
-	orderRepository "gophermart/internal/order/repository"
-	userRepository "gophermart/internal/user/repository"
-	"gophermart/internal/user/service"
-	"gophermart/internal/user/types"
-	"gophermart/pkg/network"
-
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/phedde/luhn-algorithm"
+	orderRepository "gophermart/internal/order/repository"
+	userRepository "gophermart/internal/user/repository"
+	"gophermart/internal/user/service"
+	"gophermart/internal/user/types"
+	"gophermart/pkg/network"
 )
 
 type router struct {
@@ -60,7 +59,8 @@ func (rt *router) GetChiRouter() chi.Router {
 }
 
 func (rt *router) registerMiddlewares() {
-	rt.chiRouter.Use(middleware.Logger)
+	rt.chiRouter.Use(Logger)
+	rt.chiRouter.Use(middleware.SetHeader("Content-Type", "application/json"))
 	rt.chiRouter.Use(middleware.RequestID)
 	rt.chiRouter.Use(middleware.Compress(5))
 	rt.chiRouter.Use(middleware.Throttle(1))
@@ -75,11 +75,11 @@ func (rt *router) registerRoutes() {
 		r.Post("/register", rt.registerUser())
 		r.Post("/login", rt.loginUser())
 
-		r.With(AuthMiddleware).Get("/orders", rt.getUserOrders())
-		r.With(AuthMiddleware).Post("/orders", rt.saveOrder())
-		r.With(AuthMiddleware).Get("/balance", rt.getUserBalance())
-		r.With(AuthMiddleware).Post("/balance/withdraw", rt.withdrawalUserBalance())
-		r.With(AuthMiddleware).Get("/withdrawals", rt.getWithdrawalsUserBalance())
+		r.With(Auth).Get("/orders", rt.getUserOrders())
+		r.With(Auth).Post("/orders", rt.saveOrder())
+		r.With(Auth).Get("/balance", rt.getUserBalance())
+		r.With(Auth).Post("/balance/withdraw", rt.withdrawalUserBalance())
+		r.With(Auth).Get("/withdrawals", rt.getWithdrawalsUserBalance())
 	})
 }
 
