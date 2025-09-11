@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"log/slog"
 	"net/http"
 	"os"
@@ -25,7 +26,7 @@ func main() {
 		}),
 		fx.Provide(db.NewPoolConn),
 		fx.Provide(context.Background),
-		fx.Provide(newConfig),
+		fx.Provide(config.NewConfig),
 		fx.Provide(newLogger),
 		fx.Provide(network.NewResponse),
 		fx.Provide(userRepo.NewRepository),
@@ -77,8 +78,4 @@ func newLogger(conf *config.Config) *slog.Logger {
 	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
 		Level: conf.GetLogLevel(),
 	}))
-}
-
-func newConfig(ctx context.Context) (*config.Config, error) {
-	return config.NewConfig(ctx, "../../pkg/config")
 }
